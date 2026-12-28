@@ -1,0 +1,14 @@
+{
+  "name": "abaroo-office-marketplace",
+  "owner": {
+    "name": "Abaroo Office"
+  },
+  "plugins": [
+    {
+      "name": "abaroo-office",
+      "source": "./plugins/abaroo-office",
+      "description": "Watch your Claude Code agents work in a live illustrated office."
+    }
+  ],
+  "description": "Abaroo Office: watch your Claude Code agents work."
+}

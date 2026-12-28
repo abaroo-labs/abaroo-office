@@ -1,0 +1,18 @@
+{
+  "name": "abaroo-office",
+  "displayName": "Abaroo Office",
+  "version": "1.0.0",
+  "description": "Watch your Claude Code agents work in a live illustrated office. Local only, and off until you switch it on.",
+  "author": {
+    "name": "Abaroo Office"
+  },
+  "keywords": [
+    "agents",
+    "subagents",
+    "visualization",
+    "monitoring"
+  ],
+  "homepage": "https://github.com/abaroo-labs/abaroo-office",
+  "repository": "https://github.com/abaroo-labs/abaroo-office",
+  "license": "MIT"
+}
