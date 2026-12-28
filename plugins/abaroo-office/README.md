@@ -25,6 +25,13 @@ The page is http://127.0.0.1:4788. Switching on also fills in that session's las
 
 To use another port, set `ABAROO_OFFICE_PORT` before starting Claude.
 
+## What it runs
+
+- **Hooks:** for each Claude Code event, a small Node script (`scripts/recorder.mjs`) runs in the background. It exits at once unless the session is switched on, and it never blocks or changes what Claude does.
+- **A local page:** switching on starts `scripts/server.mjs`, which listens only on 127.0.0.1, and opens your browser. It stops after about half an hour with nobody watching.
+- **Files it reads:** for sessions you switch on, Claude Code's own session files in your Claude folder, to fill in the last hour. It never changes them.
+- **Network:** nothing is sent or downloaded. There is no telemetry.
+
 ## Privacy
 
 For sessions you switch on, it keeps: time, session id, project folder name, agent name, task title, action, file name, review outcome, and Claude Code's id for each background command. It does not keep commands, code, prompts, replies or review findings. Task titles are written by Claude and can mention what you are working on.
