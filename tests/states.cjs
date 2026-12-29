@@ -1,0 +1,31 @@
+// Who is waiting, what has gone quiet, and starting with ABAROO_OFFICE=on.
+const {chromium}=require('playwright-core');const {spawn,spawnSync}=require('child_process');const fs=require('fs');
+const P=require('path').join(__dirname,'../plugins/abaroo-office/scripts/'),OUT=fs.mkdtempSync(require('os').tmpdir()+'/abaroo-'),W=OUT+'/data',PORT='4794',U=`http://127.0.0.1:${PORT}/`;
+for(const d of['/log','/on'])fs.mkdirSync(W+d,{recursive:true});
+const env={...process.env,ABAROO_OFFICE_DATA:W,ABAROO_OFFICE_PORT:PORT,ABAROO_OFFICE_QUIET:'1',CLAUDE_PROJECT_DIR:OUT+'/asker'};delete env.ABAROO_OFFICE;
+const rec=(o,more={})=>{const r=spawnSync('node',[P+'recorder.mjs'],{input:JSON.stringify({session_id:'asker-session',cwd:OUT+'/asker',...o}),env:{...env,...more}});if(r.status||r.stdout.length||r.stderr.length)ok('recorder is silent',false,r.stdout+''+r.stderr)};
+const put=(s,p,...L)=>L.forEach(([ago,o])=>{const t=Date.now()-ago*1e3;fs.appendFileSync(W+'/log/'+new Date(t).toISOString().slice(0,10)+'.jsonl',JSON.stringify({t,s,p,...o})+'\n')});
+let bad=0,pid;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':x)};
+put('killed-session','killed',[20000,{k:'on'}],[18000,{k:'start',a:'k1',r:'builder',task:'T'}],[17990,{k:'act',a:'k1',r:'builder',x:'Editing',f:'a.md'}]);
+put('review-session','reviewed',[600,{k:'on'}],[300,{k:'start',a:'r1',r:'code-reviewer',task:'T'}],[100,{k:'back',a:'r1',r:'code-reviewer',o:'changes'}],[99,{k:'stop',a:'r1',r:'code-reviewer',o:'changes'}]);
+put('moved-session','app',[600,{k:'act',x:'Reading'}],[500,{k:'on',p:'other-folder'}]);
+const A={agent_id:'p1',agent_type:'ui-designer'},B={agent_id:'p2',agent_type:'api-builder'},act=(who,f)=>rec({hook_event_name:'PreToolUse',tool_name:'Read',tool_input:{file_path:OUT+'/asker/'+f},...who});
+(async()=>{
+ rec({hook_event_name:'UserPromptSubmit',prompt:'SECRET'},{ABAROO_OFFICE:'on'});const id=await(await fetch(U+'id')).json().catch(()=>null);pid=id?.pid;globalThis.srv={kill:()=>{try{process.kill(pid)}catch{}}};ok('ABAROO_OFFICE=on starts the page by itself',!!pid);
+ const b=await chromium.launch({channel:'chrome'}).catch(()=>chromium.launch()),p=await b.newPage({viewport:{width:1440,height:900}}),er=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>er.push(e.message));
+ const floor=async n=>(await p.locator('.floor',{hasText:n}).innerText()).replace(/\s+/g,' '),w=()=>p.waitForTimeout(1100);await p.goto(U);await w();
+ ok('a killed terminal is not called working',/No news for 4 h|No news for 5 h/.test(await floor('killed')),await floor('killed'));
+ ok('and nobody on that floor looks busy',!(await p.locator('.floor',{hasText:'killed'}).locator('svg').innerHTML()).includes('#FFCB3D'));
+ ok('changes needed shows on the floor',/Changes needed/.test(await floor('reviewed')),await floor('reviewed'));
+ ok('switching on from another folder keeps the name',!(await p.textContent('#floors')).includes('other-folder'));
+ rec({hook_event_name:'SubagentStart',...A});rec({hook_event_name:'SubagentStart',...B});act(A,'a.md');act(B,'b.md');
+ rec({hook_event_name:'PermissionRequest',tool_name:'Bash',tool_input:{command:'SECRET'},...A});await w();ok('a request approved automatically does not turn it pink',/2 agents working/.test(await floor('asker')),await floor('asker'));
+ rec({hook_event_name:'Notification',notification_type:'permission_prompt'});await w();ok('says which agent is asking',/UI designer needs your permission/.test(await floor('asker')),await floor('asker'));ok('the browser tab counts it',(await p.title()).startsWith('(1)'),await p.title());
+ act(B,'c.md');act({},'d.md');rec({hook_event_name:'Stop',background_tasks:[]});await w();ok('others carrying on does not clear it',/UI designer needs/.test(await floor('asker')),await floor('asker'));
+ await p.locator('.floor',{hasText:'asker'}).click();await w();ok('its desk shows it too',(await p.$$eval('.bub:not([hidden])',x=>x.map(y=>y.textContent))).includes('Needs your permission'));await p.screenshot({path:OUT+'/asking.png'});await p.click('#exit');
+ act(A,'e.md');await w();ok('that agent carrying on clears it',/2 agents working/.test(await floor('asker')),await floor('asker'));
+ rec({hook_event_name:'SubagentStop',...A});rec({hook_event_name:'SubagentStop',...B});rec({hook_event_name:'PermissionRequest',tool_name:'Bash',tool_input:{}});rec({hook_event_name:'Notification',notification_type:'permission_prompt'});await w();ok('the orchestrator asking',/Permission is waiting/.test(await floor('asker')),await floor('asker'));
+ rec({hook_event_name:'StopFailure',error:'SECRET'});await w();ok('an error that stops Claude is shown',/stopped on an error/.test(await floor('asker')),await floor('asker'));await p.screenshot({path:OUT+'/floors.png'});
+ rec({hook_event_name:'UserPromptSubmit',prompt:'go'});await w();ok('replying clears everything',!/error|ermission/.test(await floor('asker')),await floor('asker'));
+ ok('nothing private in the log',!fs.readdirSync(W+'/log').some(f=>fs.readFileSync(W+'/log/'+f,'utf8').includes('SECRET')));ok('no page errors',!er.length,er);
+ await b.close();globalThis.srv.kill();console.log(bad?bad+' FAILED':'ALL PASSED','Pictures in',OUT);process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);globalThis.srv?.kill();process.exit(1)});

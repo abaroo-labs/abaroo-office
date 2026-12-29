@@ -15,7 +15,8 @@ try {
   let state; try { state = readFileSync(flag, "utf8").trim(); } catch { state = undefined; }
   const fresh = state === undefined && process.env.ABAROO_OFFICE === "on";
   if (state !== "on" && !fresh) process.exit(0);
-  if (fresh) { mkdirSync(ON, { recursive: true, mode: 0o700 }); writeFileSync(flag, "on"); }
+  let first = false;
+  if (fresh) { mkdirSync(ON, { recursive: true, mode: 0o700 }); try { writeFileSync(flag, "on", { flag: "wx" }); first = true; } catch { /* another event got here first */ } }
   const root = process.env.CLAUDE_PROJECT_DIR || h.cwd;
   const a = h.agent_id, e = { t, s: h.session_id, a, r: a ? h.agent_type : undefined, p: basename(root) };
   if (a && h.transcript_path) try {
@@ -23,7 +24,7 @@ try {
     e.task = JSON.parse(readFileSync(join(base, `agent-${a}.meta.json`), "utf8")).description?.slice(0, 90);
   } catch { /* not written yet; a later event carries it */ }
   const out = [], add = (x) => out.push(JSON.stringify({ ...e, ...x }));
-  if (fresh) add({ k: "on", a: undefined, r: undefined, task: undefined });
+  if (first) add({ k: "on", a: undefined, r: undefined, task: undefined });
   if (ev === "PreToolUse") {
     const [x, f] = describe(h.tool_name, i, root, h.cwd); add({ k: "act", x, f });
     if (h.tool_name === "SubagentHandback") add({ k: "back", o: outcome(i.message) });
@@ -38,10 +39,15 @@ try {
   } else if (ev === "SubagentStart") add({ k: "start" });
   else if (ev === "SubagentStop") add({ k: "stop", o: outcome(h.last_assistant_message) });
   else if (ev === "Stop") add({ k: "turn", c: Array.isArray(h.background_tasks) ? h.background_tasks.filter((b) => b.type === "shell" && b.status === "running").map((b) => b.id) : undefined });
+  // Says who is asking. Only the notification, a few seconds later, means a prompt is really on screen.
+  else if (ev === "PermissionRequest") add({ k: "req" });
   else if (ev === "Notification") add({ k: "ask", o: "permission" });
+  else if (ev === "StopFailure") add(a ? { k: "stop" } : { k: "ask", o: "error" });
   else if (ev === "UserPromptSubmit") { const d = /^\s*<task-notification>\s*<task-id>([\w-]+)</.exec(h.prompt ?? ""); if (d) add({ k: "cmdend", c: d[1] });
     add({ k: /^\s*(<task-notification|<agent-message|<system-reminder|Another Claude session)/.test(h.prompt ?? "") ? "wake" : "said" }); }
   else if (ev === "SessionEnd") add({ k: "bye" });
   if (out.length) { mkdirSync(LOG, { recursive: true, mode: 0o700 }); appendFileSync(join(LOG, new Date(t).toISOString().slice(0, 10) + ".jsonl"), out.join("\n") + "\n", { mode: 0o600 }); }
+  // Started with ABAROO_OFFICE=on: open the page once, as /abaroo-office:on does.
+  if (first) await (await import("./open.mjs")).openOffice(h.session_id);
 } catch { /* the office must never get in the way */ }
 process.exit(0);

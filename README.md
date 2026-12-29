@@ -19,7 +19,7 @@ You need Node.js 18 or later. Tested on macOS only; Windows and Linux are untest
 |---|---|
 | Show a session | `/abaroo-office:on` |
 | Stop showing it | `/abaroo-office:off` |
-| Show a session from the start | `ABAROO_OFFICE=on claude` |
+| Show a session from the start | `ABAROO_OFFICE=on claude` (the page opens with your first message) |
 
 The page is http://127.0.0.1:4788. Switching on also fills in that session's last hour, including agents already running. It opens on that session's own floor. Drag the bar at the bottom to look back. After `/clear`, switch on again.
 
@@ -27,7 +27,7 @@ To use another port, set `ABAROO_OFFICE_PORT` before starting Claude.
 
 ## The building
 
-Every session you switch on gets its own floor. Click a floor to go into that session's office, and use **Exit to building**, Esc or your browser's Back button to come out. A floor turns pink when its session is waiting for you, and the exit button tells you when another floor is. Two sessions in the same folder also show the start of their session id.
+Every session you switch on gets its own floor. Click a floor to go into that session's office, and use **Exit to building**, Esc or your browser's Back button to come out. A floor turns pink when its session is waiting for you, the browser tab counts how many are, and the exit button tells you when another floor is. Two sessions in the same folder also show the start of their session id.
 
 A floor goes when you switch the session off, when it ends, or after twelve hours of silence. Recent ones stay under "Earlier sessions".
 
@@ -46,6 +46,8 @@ Everything stays in the plugin's data folder on your computer. The page makes no
 
 ## Good to know
 
+- When you approve a permission prompt, Claude Code doesn't announce it, so a floor stays pink until that agent's next step. For a long command, that can be when the command finishes.
+- A terminal closed without ending its session can't say so. After half an hour of silence its floor shows "No news" instead of "working", and after twelve hours it goes.
 - Labels for shell commands, such as "Editing" or "Running tests", are a best guess.
 - During a long command, the last action stays on screen.
 - `/abaroo-office:on` may not work if your home folder's path contains a space. `ABAROO_OFFICE=on claude` still does.
