@@ -10,5 +10,5 @@ if (w === "on") try { catchUp({ id, log: LOG, now: t }); } catch { /* the office
 writeFileSync(join(ON, id), w);
 appendFileSync(join(LOG, new Date(t).toISOString().slice(0, 10) + ".jsonl"), JSON.stringify({ t, s: id, p: basename(process.env.CLAUDE_PROJECT_DIR || process.cwd()), k: w }) + "\n", { mode: 0o600 });
 if (w === "off") console.log("This session is no longer shown in Abaroo Office.");
-else console.log((await openOffice()) ? `This session is now in Abaroo Office: ${URL_}` : `Recording is on, but the page didn't start. ${portNote}`);
+else console.log((await openOffice(id)) ? `This session is now in Abaroo Office: ${URL_}/#${id.slice(0, 8)}` : `Recording is on, but the page didn't start. ${portNote}`);
 process.exit(0);

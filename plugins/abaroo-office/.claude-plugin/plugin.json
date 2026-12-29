@@ -1,7 +1,7 @@
 {
   "name": "abaroo-office",
   "displayName": "Abaroo Office",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Watch your Claude Code agents work in a live illustrated office. Local only, and off until you switch it on.",
   "author": {
     "name": "Abaroo Office"

@@ -31,7 +31,6 @@ footer{background:var(--deep);padding:12px 24px 16px;position:relative;z-index:3
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px}
 .play{background:var(--work);color:var(--ink);border:0;border-radius:10px;padding:8px 0;width:96px;font-weight:700;cursor:pointer}
 .play.past{background:#fff;width:130px}
-.bar select{background:var(--night);border:1px solid #6C6EA6;border-radius:8px;padding:6px 8px}
 #clock{font-size:21px;font-weight:700;min-width:84px}#say{color:var(--soft)}
 .track{position:relative;height:26px;border-radius:8px;background:var(--night)}
 .track svg{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
@@ -51,11 +50,34 @@ footer{background:var(--deep);padding:12px 24px 16px;position:relative;z-index:3
 .party{animation:fall 2.6s cubic-bezier(.2,.5,.5,1) both}
 @keyframes fall{from{transform:translateY(-330px) rotate(0);opacity:1}85%{opacity:1}to{transform:translateY(60px) rotate(500deg);opacity:0}}
 @media(max-width:900px){.panel{position:static;width:auto;padding:12px 24px}main{overflow:auto}.key{margin:0}}
+.exit{background:#fff;color:var(--ink);border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.exit.you{background:var(--you)}
+#sum{color:var(--soft)}
+.lobby main,.lobby footer,.lobby .exit,body:not(.lobby) #tower,body:not(.lobby) #sum{display:none}
+body:not(.lobby) main{animation:enter .28s ease-out}@keyframes enter{from{opacity:0;scale:.94}}
+#tower{flex:1;padding:18px 24px 40px;width:100%;max-width:1160px;margin:0 auto}
+.roof{height:46px;margin:0 7%;background:#7C75B8;border-radius:12px 12px 0 0;position:relative}
+.roof::after{content:"";position:absolute;right:9%;top:12px;width:110px;height:34px;border-radius:6px 6px 0 0;background:#5B559A}
+#floors{border:solid #8D86C9;border-width:10px 10px 0;background:#8D86C9}
+.floor{display:grid;grid-template-columns:220px minmax(0,1fr) 236px;align-items:center;gap:16px;width:100%;height:132px;padding:0 18px;border:0;border-bottom:10px solid #6E9F95;background:#F7F4FF;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
+.floor.quiet{background:#D3D2E8}.floor.you{background:#FFD9EE}
+.floor:hover{box-shadow:inset 8px 0 0 var(--work)}.floor:focus-visible{outline-offset:-5px;outline-color:var(--ink)}
+.floor b{display:block;font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.floor small{font-size:13.5px;color:#4B4D78}
+.floor svg{width:100%;height:122px;align-self:end;display:block}
+.pill{justify-self:end;border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px;line-height:1.25;background:#fff}
+.pill.work{background:var(--work)}.pill.you{background:var(--you)}.pill.cmd{background:var(--cmd)}.pill.ok{background:var(--ok)}
+.ground{background:#5B559A;padding:16px 28px;min-height:58px;border-bottom:12px solid #6E9F95}
+.ground p{margin:0;font-size:16px}
+#past h2{font-size:16px;margin:26px 0 8px}#past div{display:flex;flex-wrap:wrap;gap:8px}
+#past button{background:var(--deep);border:1px solid #6C6EA6;border-radius:8px;padding:6px 12px;cursor:pointer}
+@media(max-width:900px){.floor{grid-template-columns:1fr auto;height:auto;padding:12px 14px 0;gap:8px}.floor svg{grid-column:1/-1;grid-row:2;height:96px}#tower{padding:18px 12px 32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.party{display:none}}
-</style></head><body>
-<header><h1>Abaroo Office</h1><ul class="key"><li><i style="background:#8B8FB0"></i>Idle</li><li><i style="background:var(--work)"></i>Working</li><li><i style="background:var(--review)"></i>In review</li><li><i style="background:var(--change)"></i>Changes needed</li><li><i style="background:var(--you)"></i>Waiting for you</li><li><i style="background:var(--cmd)"></i>Command running</li></ul></header>
+</style></head><body class="lobby">
+<header><button class="exit" id="exit">Exit to building</button><h1 id="name">Abaroo Office</h1><span id="sum"></span><ul class="key"><li><i style="background:#8B8FB0"></i>Idle</li><li><i style="background:var(--work)"></i>Working</li><li><i style="background:var(--review)"></i>In review</li><li><i style="background:var(--change)"></i>Changes needed</li><li><i style="background:var(--you)"></i>Waiting for you</li><li><i style="background:var(--cmd)"></i>Command running</li></ul></header>
+<section id="tower" aria-label="Sessions"><div class="roof"></div><div id="floors"></div><div class="ground"><p id="hint" role="status">Connecting…</p></div><div id="past" hidden><h2>Earlier sessions</h2><div id="old"></div></div></section>
 <main id="main"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 1240 790"><defs><radialGradient id="gl"><stop offset="0" stop-color="#FFF3B8"/><stop offset="1" stop-color="#FFF3B8" stop-opacity="0"/></radialGradient></defs><g id="room" aria-hidden="true"></g><g id="things" aria-hidden="true"></g><g id="air" aria-hidden="true"></g></svg></div><section class="panel" id="panel" aria-label="What is happening"></section></main>
-<footer><div class="bar"><button class="play" id="play">Live</button><span id="clock"></span><label>Session <select id="ses"></select></label><span id="say"></span></div>
+<footer><div class="bar"><button class="play" id="play">Live</button><span id="clock"></span><span id="say"></span></div>
 <div class="track"><svg id="lanes" viewBox="0 0 1000 26" preserveAspectRatio="none"></svg><div id="head"></div><input id="scrub" type="range" step="1000" aria-label="Time in the run"></div></footer>
 <script>
 const $=i=>document.getElementById(i),P=s=>Date.parse(s);
@@ -157,7 +179,7 @@ const on=(a,t)=>a.spells.some(s=>t>=s[0]&&t<(s[1]||1/0));
 const open=a=>!a.spells.at(-1)[1];
 function apply(e){
  let s=SES.get(e.s);if(!s)SES.set(e.s,s={id:e.s,p:e.p||'',first:e.t,last:e.t,orch:[],agents:new Map(),ev:[],walk:[],asks:[],done:[],cmds:[]});
- s.last=Math.max(s.last,e.t);if(e.p)s.p=e.p;
+ if(s.bye&&(e.k==='on'||e.t-s.bye>3000))s.bye=0;s.last=Math.max(s.last,e.t);if(e.p)s.p=e.p;
  const say=(kind,text,seat,out)=>{const h={t:e.t,kind,text,seat,out};s.ev.push(h);return h};
  const settle=()=>s.asks.forEach(a=>a.to=a.to||e.t);
  const seatFor=r=>{const kind=isRev(r)?'review':/plan|product|lead|architect|research|analyst|explore/i.test(r||'')?'plan':'build',rank=x=>x.r.startsWith(kind)?0:x.r==='helper'?1:x.r.startsWith('build')?2:3;const free=x=>![...s.agents.values()].some(a=>a.seat===x&&open(a)),used=x=>Math.max(0,...[...s.agents.values()].filter(a=>a.seat===x).map(a=>a.spells.at(-1)[1]||0));
@@ -182,9 +204,9 @@ function apply(e){
  else if(e.k==='said'){settle();say('said','You replied',YOU,false)}
  else if(e.k==='wake')settle();
  else if(e.k==='commit'){s.done.push(e.t);say('done','Work was committed')}
- else if(e.k==='on'){s.on=e.t;say('note','Recording is on')}
- else if(e.k==='off'){settle();s.agents.forEach(x=>{if(open(x))x.spells.at(-1)[1]=e.t});say('note','Recording is off')}
- else if(e.k==='bye'){settle();s.agents.forEach(x=>{if(open(x))x.spells.at(-1)[1]=e.t});say('note','The session ended')}
+ else if(e.k==='on'){s.on1=s.off||!s.on1?e.t:s.on1;s.off=0;say('note','Recording is on')}
+ else if(e.k==='off'){s.off=e.t;settle();s.agents.forEach(x=>{if(open(x))x.spells.at(-1)[1]=e.t});say('note','Recording is off')}
+ else if(e.k==='bye'){s.bye=e.t;settle();s.agents.forEach(x=>{if(open(x))x.spells.at(-1)[1]=e.t});say('note','The session ended')}
 }
 function walk(s,h){const q=h.seat,g=G(`<g class="walker">${person(q.look,true,h.kind==='changes'?'#FF6A5B':'#fff')}</g>`),p=[[q.x-.1,q.y-.75],...q.path],len=[0];
  p.slice(1).forEach((c,i)=>len.push(len[i]+Math.hypot(c[0]-p[i][0],c[1]-p[i][1])));s.walk.push({h,g,p,len,total:len.at(-1)})}
@@ -205,9 +227,12 @@ function paint(s,state,text,tag,away,b){cls(s.g,'st '+state+(state?' on':'')+(aw
 let picked=null;function choose(id){picked=picked===id?null:id;draw()}
 const EMPTY={orch:[],agents:new Map(),ev:[],walk:[],asks:[],done:[],cmds:[],first:Date.now(),last:0};
 let moving=false;
+// What one session is doing at a moment: the room and its floor in the building both read this.
+function look(s,t){const A=[...s.agents.values()],ask=s.asks.filter(a=>t>=a.from&&t<(a.to||1/0)).at(-1),n=A.filter(a=>on(a,t)).length,C=running(s,t),hold=C.filter(c=>t-c.from<HOLD).length,o=last(s.orch,t);
+ return{A,ask,n,C,hold,o,needs:ask&&!(ask.o==='turn'&&(n||hold)),fresh:s.done.filter(d=>d<=t&&t-d<15e3).at(-1),busy:o&&t-o[0]<9e4&&!(ask&&ask.o==='turn')}}
 function draw(){
- if(live)t=Date.now();const s=cur||EMPTY,A=[...s.agents.values()],ask=s.asks.filter(a=>t>=a.from&&t<(a.to||1/0)).at(-1),n=A.filter(a=>on(a,t)).length;
- const C=running(s,t),hold=C.filter(c=>t-c.from<HOLD).length,needs=ask&&!(ask.o==='turn'&&(n||hold)),o=last(s.orch,t),fresh=s.done.filter(d=>d<=t&&t-d<15e3).at(-1),busy=o&&t-o[0]<9e4&&!(ask&&ask.o==='turn'),out=new Set();moving=false;
+ if(!inside())return building();
+ if(live)t=Date.now();const s=cur||EMPTY,{A,ask,n,C,hold,needs,o,fresh,busy}=look(s,t),out=new Set();moving=false;
  SES.forEach(x=>x.walk.forEach(w=>{const k=(t-w.h.t)/4200;if(x!==s||still||k<0||k>=1){w.g.remove();return}moving=true;out.add(w.h.seat);
   const q=along(w,k<.46?k/.46:k<.54?1:(1-k)/.46),p=I(...q),d=q[0]+q[1];w.g.setAttribute('transform',`translate(${p})`);const nx=all.find(g=>g.d>d)||null;if(w.g.nextSibling!==nx||w.g.parentNode!==things)things.insertBefore(w.g,nx)}));
  paint(YOU,needs?'you':'',needs?ask.text:'','You',false,'you');
@@ -222,7 +247,7 @@ function draw(){
  const T=new Date(t),m=T.getMinutes()+T.getSeconds()/60;$('mh').setAttribute('transform',`rotate(${m*6})`);$('hh').setAttribute('transform',`rotate(${(T.getHours()%12+m/60)*30})`);
  set($('tv1'),fresh?'Committed':needs?'Over to you':!n&&C.length?C.length===1?'1 command on':C.length+' commands on':n===1?'1 agent busy':n+' agents busy');set($('tv2'),(live?'Live, ':'Earlier, ')+clock(t));set($('clock'),clock(t));
  const lost=A.filter(a=>on(a,t)&&!a.seat).length;
- set($('say'),offline?'The live link dropped. Type /abaroo-office:on to bring it back.':!cur?ready?'No sessions yet. Type /abaroo-office:on in a Claude Code session.':'Connecting…':(live?'':'Looking back. ')+(needs?ask.text:n===1?'1 agent working':n+' agents working')+(C.length?`, ${C.length===1?'1 command':C.length+' commands'} running in the background`:'')+(lost?`, ${lost} without a desk`:''));
+ set($('say'),offline?'The live link dropped. Type /abaroo-office:on to bring it back.':!cur?'Connecting…':live&&s.off?'Recording is off for this session.':live&&s.bye?'This session has ended.':(live?'':'Looking back. ')+(needs?ask.text:n===1?'1 agent working':n+' agents working')+(C.length?`, ${C.length===1?'1 command':C.length+' commands'} running in the background`:'')+(lost?`, ${lost} without a desk`:''));
  const b=$('play');set(b,live?'Live':'Back to live');b.classList.toggle('past',!live);$('main').className=live&&!offline?'go':'';
  const now=Date.now(),lo=Math.max(s.first,now-36e5),sc=$('scrub');if(live||+sc.max<lo){sc.min=lo;sc.max=now;sc.value=t}$('head').style.left=Math.max(0,Math.min(100,(t-sc.min)/(sc.max-sc.min||1)*100))+'%';sc.setAttribute('aria-valuetext',clock(t));
  lanes();panel(s,A)}
@@ -236,27 +261,56 @@ function panel(s,A){let ev=null,name,task='';
  const u=el('ul');list.forEach(([a,x])=>{const l=el('li');l.append(el('time','',clock(a)),el('span','',x));u.append(l)});b.append(u);
  if(ev){const c=el('button','','Close');c.onclick=()=>{const p=picked;picked=null;draw();(p==='hub'?HUB:p==='cmd'?CMD:S[p]).tag.focus()};b.append(c)}}
 /* ---------- sessions and the live link ---------- */
-let front=0;const sel=$('ses');sel.onchange=()=>{cur=SES.get(sel.value);live=true;draw();lanes()};
-function sessions(){const L=[...SES.values()].sort((a,b)=>b.last-a.last);if(!L.length)return;
- const nw=L.filter(s=>s.on).sort((a,b)=>b.on-a.on)[0];if(nw&&nw.on>front){if(ready&&front>=0&&(!cur||Date.now()-nw.on<1e4)){cur=nw;live=true}front=nw.on}
- if(!cur)cur=[...L].sort((a,b)=>[...b.agents.values()].filter(open).length-[...a.agents.values()].filter(open).length||b.last-a.last)[0];
- const k=L.map(s=>s.id+(Date.now()-s.last<12e4)).join()+cur.id;if(sel.dataset.k===k)return;sel.dataset.k=k;
- sel.replaceChildren(...L.map(s=>{const o=el('option','',`${s.p||'Session'}, from ${clock(s.first)}${Date.now()-s.last<12e4?', busy':''}`);o.value=s.id;o.selected=s===cur;return o}))}
+/* ---------- the building: one floor for each session that is switched on ---------- */
+const floors=new Map(),HALF_DAY=432e5,inside=()=>!document.body.classList.contains('lobby');
+// Left once it is switched off, ends, or has said nothing for twelve hours.
+const here=s=>!s.off&&!s.bye&&Date.now()-s.last<HALF_DAY;
+const label=s=>s.p||'Session',since=s=>s.on1||s.first;
+function status(s,t){const v=look(s,t);
+ return v.fresh?['ok','Committed!']:v.needs?['you',v.ask.text]:v.n?['work',v.n===1?'1 agent working':v.n+' agents working']:v.busy?['work',line(v.o)]:v.C.length?['cmd',v.C.length===1?'1 command running':v.C.length+' commands running']:['','Quiet']}
+function scene(s,t){const v=look(s,t),A=v.A.filter(a=>on(a,t)),show=A.slice(0,A.length>6?5:6),fill={work:'#FFCB3D',review:'#6DB4FF',you:'#FF8FD0'};
+ const desk=(x,who,c)=>`<g transform="translate(${x},85) scale(1.2)">${person(who)}</g><rect x="${x-36}" y="82" width="72" height="8" rx="2" fill="#E0A968"/><path d="M${x-30} 90v32M${x+30} 90v32" stroke="#C98F50" stroke-width="5"/><rect x="${x-17}" y="61" width="34" height="21" rx="3" fill="${c||'#8B8FB0'}" stroke="#20213F" stroke-width="1.500"/>`;
+ let h=[60,250,440].map((x,k)=>`<rect x="${x}" y="14" width="120" height="50" rx="3" fill="#CFE6FB" stroke="#fff" stroke-width="4"/>`+[0,1,2,3,4].map(i=>`<rect x="${x+8+i*22}" y="${28+(i*7+k*5)%16}" width="16" height="${34-(i*7+k*5)%16}" fill="#A9C6E8"/><rect x="${x+13+i*22}" y="${46+(i+k)%2*7}" width="5" height="4" fill="#fff"/>`).join('')).join('');
+ h+=desk(44,'hub',v.needs?fill.you:v.busy||v.n?fill.work:'')+show.map((a,i)=>desk(130+i*78,a.seat?a.seat.look:'helper',fill[isRev(a.role)?'review':'work'])).join('');
+ if(A.length>show.length)h+=`<text x="520" y="92" font-size="19" font-weight="700" text-anchor="middle" fill="#20213F" stroke="#F7F4FF" stroke-width="5" paint-order="stroke">+${A.length-show.length}</text>`;
+ return h+`<rect x="572" y="58" width="30" height="64" rx="3" fill="#4B4D86"/>`+[64,82,100].map(y=>`<rect x="576" y="${y}" width="22" height="13" rx="2" fill="${v.C.length?'#B9A8FF':'#8B8FB0'}"/>`).join('')}
+function building(){const now=Date.now(),L=[...SES.values()].filter(here).sort((a,b)=>since(b)-since(a)),wrap=$('floors');
+ floors.forEach((f,id)=>{if(!L.some(s=>s.id===id)){f.b.remove();floors.delete(id)}});let you=0;
+ L.forEach((s,i)=>{let f=floors.get(s.id);
+  if(!f){const b=el('button','floor'),n=el('span'),name=el('b'),sub=el('small'),pill=el('span','pill'),g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 610 122');g.setAttribute('preserveAspectRatio','xMidYMax meet');g.setAttribute('aria-hidden','true');n.append(name,sub);b.append(n,g,pill);b.onclick=()=>{location.hash=s.id};f={b,name,sub,pill,g};floors.set(s.id,f)}
+  const [k,x]=status(s,now),twin=L.some(o=>o!==s&&label(o)===label(s));if(k==='you')you++;
+  // Two sessions in one folder are told apart by the start of their session id.
+  set(f.name,label(s));set(f.sub,`Since ${clock(since(s))}${twin?', session '+s.id.slice(0,4):''}`);set(f.pill,x);cls(f.pill,'pill '+k);cls(f.b,'floor '+(k==='you'?'you':k?'':'quiet'));
+  const h=scene(s,now);if(f.h!==h)f.g.innerHTML=f.h=h;
+  if(wrap.children[i]!==f.b)wrap.insertBefore(f.b,wrap.children[i]||null)});
+ set($('sum'),offline||!ready?'':L.length?`${L.length===1?'1 session':L.length+' sessions'}${you?`, ${you} waiting for you`:''}`:'');
+ set($('hint'),offline?'The live link dropped. Type /abaroo-office:on in a session to bring it back.':!ready?'Connecting…':L.length?'Click a floor to go in.':'Nobody is in yet. Type /abaroo-office:on in a Claude Code session and it gets a floor here.');
+ const O=[...SES.values()].filter(s=>!here(s)).sort((a,b)=>b.last-a.last).slice(0,12),k=O.map(s=>s.id+s.last).join();
+ if($('past').dataset.k!==k){$('past').dataset.k=k;$('past').hidden=!O.length;$('old').replaceChildren(...O.map(s=>{const b=el('button','',`${label(s)}, ${new Date(s.last).toLocaleDateString([],{day:'numeric',month:'short'})} ${clock(s.last)}`);b.onclick=()=>{location.hash=s.id};return b}))}}
+/* ---------- going in and out: the address says which floor you are on, so Back works too ---------- */
+const wanted=()=>{const h=location.hash.slice(1);return/^[\w-]{8,80}$/.test(h)?SES.get(h)||[...SES.values()].find(s=>s.id.startsWith(h))||null:null};
+function sessions(){if(!ready)return;const s=wanted(),was=inside(),left=cur&&cur.id;
+ if(s!==cur||was!==!!s){const same=s&&was&&left===s.id;cur=s;if(!same){live=true;picked=null;key=''}document.body.classList.toggle('lobby',!s);
+  if(s){fit();draw();lanes();if(!was)$('exit').focus({preventScroll:true})}else{building();if(left)floors.get(left)?.b.focus()}}
+ const name=s?label(s):'Abaroo Office';set($('name'),name);document.title=s?name+', Abaroo Office':name;
+ if(s){const n=[...SES.values()].filter(o=>o!==s&&here(o)&&status(o,Date.now())[0]==='you').length;set($('exit'),'Exit to building'+(n?` (${n} waiting for you)`:''));$('exit').classList.toggle('you',n>0)}}
+const leave=()=>{location.hash=''};$('exit').onclick=leave;addEventListener('hashchange',sessions);
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!inside())return;if(picked!==null)choose(picked);else leave()});
 const planes=air.appendChild(G(''));
 const es=new EventSource('/stream');
 // Catch-up lines are older than what is on screen, so everything is replayed in time order.
 let ALL=[];const wipe=()=>{SES.forEach(s=>s.walk.forEach(w=>w.g.remove()));SES.clear()};
-es.onopen=()=>{offline=false;es.keep=cur&&cur.id;wipe();ALL=[];cur=null;ready=false};
+es.onopen=()=>{offline=false;wipe();ALL=[];cur=null;ready=false};
 es.onmessage=m=>{const L=JSON.parse(m.data).map(x=>{try{return JSON.parse(x)}catch{}}).filter(Boolean).sort((a,b)=>a.t-b.t);if(!L.length)return;
  const late=ALL.length&&L.some(e=>{const s=SES.get(e.s);return s&&e.t<s.last-5000});ALL.push(...L);
  if(late){const id=cur&&cur.id;wipe();ALL.sort((a,b)=>a.t-b.t).forEach(apply);cur=SES.get(id)||null}else L.forEach(apply);
  if(ready)sessions();loop()};
-es.addEventListener('ready',()=>{ready=true;if(es.keep&&SES.has(es.keep))cur=SES.get(es.keep);sessions();draw();lanes()});
+es.addEventListener('ready',()=>{ready=true;sessions();draw();lanes()});
 es.onerror=()=>{offline=true;draw()};
 $('play').onclick=()=>{live=true;draw();lanes()};
 $('scrub').oninput=()=>{t=+$('scrub').value;live=$('scrub').max-t<1500;draw()};
 let raf=0;function loop(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();if(moving&&live)loop()})}
-setInterval(()=>{if(live)loop()},500);setInterval(()=>{sessions();lanes()},600);
+setInterval(()=>{if(live||!inside())loop()},500);setInterval(()=>{sessions();lanes()},600);
 function fit(){const m=$('main'),k=Math.max(.72,Math.min(1.7,m.clientWidth/1240,m.clientHeight/790));stage.style.left=Math.max(0,(m.clientWidth-1240*k)/2)+'px';stage.style.transform=`scale(${k})`}
-addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sessions();draw()}});fit();draw();
+addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sessions();draw()}});document.body.classList.toggle('lobby',!/^#[\w-]{8,80}$/.test(location.hash));fit();draw();
 </script></body></html>

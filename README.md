@@ -21,9 +21,15 @@ You need Node.js 18 or later. Tested on macOS only; Windows and Linux are untest
 | Stop showing it | `/abaroo-office:off` |
 | Show a session from the start | `ABAROO_OFFICE=on claude` |
 
-The page is http://127.0.0.1:4788. Switching on also fills in that session's last hour, including agents already running. Use the Session menu to move between sessions, and drag the bar at the bottom to look back. After `/clear`, switch on again.
+The page is http://127.0.0.1:4788. Switching on also fills in that session's last hour, including agents already running. It opens on that session's own floor. Drag the bar at the bottom to look back. After `/clear`, switch on again.
 
 To use another port, set `ABAROO_OFFICE_PORT` before starting Claude.
+
+## The building
+
+Every session you switch on gets its own floor. Click a floor to go into that session's office, and use **Exit to building**, Esc or your browser's Back button to come out. A floor turns pink when its session is waiting for you, and the exit button tells you when another floor is. Two sessions in the same folder also show the start of their session id.
+
+A floor goes when you switch the session off, when it ends, or after twelve hours of silence. Recent ones stay under "Earlier sessions".
 
 ## What it runs
 

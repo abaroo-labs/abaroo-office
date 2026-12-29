@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import { PORT, URL_, VERSION } from "./paths.mjs";
 const who = async () => { try { return await (await fetch(URL_ + "/id", { signal: AbortSignal.timeout(700) })).json(); } catch { return null; } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function openOffice() {
+export async function openOffice(id) {
+  // The address names the session, so the page opens on its floor.
+  const page = `${URL_}/#${id}`;
   let w = await who();
   // After an update, replace the page left running by the older version.
   if (w?.app === "abaroo-office" && w.version !== VERSION) { try { process.kill(w.pid); } catch { /* already gone */ } await wait(300); w = null; }
@@ -15,7 +17,7 @@ export async function openOffice() {
   }
   if (w?.app !== "abaroo-office") return false;
   if (!process.env.ABAROO_OFFICE_QUIET) {
-    const [c, a] = process.platform === "darwin" ? ["open", [URL_]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", URL_]] : ["xdg-open", [URL_]];
+    const [c, a] = process.platform === "darwin" ? ["open", [page]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", page]] : ["xdg-open", [page]];
     spawn(c, a, { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); await wait(150);
   }
   return true;
