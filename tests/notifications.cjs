@@ -1,0 +1,22 @@
+// When a desktop notification is sent, and when it isn't.
+const {chromium}=require('playwright-core');const {spawn}=require('child_process');const fs=require('fs');
+const P=require('path').join(__dirname,'../plugins/abaroo-office/scripts/'),OUT=fs.mkdtempSync(require('os').tmpdir()+'/abaroo-'),W=OUT+'/data',PORT='4792',U=`http://127.0.0.1:${PORT}/`;fs.mkdirSync(W+'/log',{recursive:true});
+const put=(s,o,ago=0)=>{const t=Date.now()-ago*1e3;fs.appendFileSync(W+'/log/'+new Date(t).toISOString().slice(0,10)+'.jsonl',JSON.stringify({t,s:s+'-session',p:s,...o})+'\n')};
+let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':x)};
+for(const s of['slow','quick','agents','asks','seen'])put(s,{k:'on'},900);put('old',{k:'on'},900);put('old',{k:'turn',c:[]},300);
+for(const s of['slow','agents','asks','seen'])put(s,{k:'said'},600);put('agents',{k:'start',a:'g1',r:'builder',task:'T'},500);put('agents',{k:'turn',c:[]},400);put('asks',{k:'start',a:'g2',r:'ui-designer',task:'T'},500);
+(async()=>{globalThis.srv=spawn('node',[P+'server.mjs'],{env:{...process.env,ABAROO_OFFICE_DATA:W,ABAROO_OFFICE_PORT:PORT}});await new Promise(r=>setTimeout(r,400));
+ const b=await chromium.launch({channel:'chrome'}).catch(()=>chromium.launch()),p=await b.newPage({viewport:{width:1440,height:900}}),er=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>er.push(e.message));
+ await p.addInitScript(()=>{window.sent=[];window.focused=false;document.hasFocus=()=>window.focused;let perm=sessionStorage.perm||'default';window.Notification=class{constructor(t,o){this.t=t;this.o=o;this.closed=false;window.sent.push(this)}close(){this.closed=true}static get permission(){return perm}static async requestPermission(){sessionStorage.perm=perm='granted';return perm}}});
+ const sent=()=>p.evaluate(()=>window.sent.map(n=>`${n.t}: ${n.o.body}`)),w=n=>p.waitForTimeout(n);await p.goto(U);await w(900);
+ ok('off until you ask for them',await p.textContent('#bell')==='Turn on notifications');await p.screenshot({path:OUT+'/off.png'});await p.click('#bell');await w(100);ok('turning on confirms with one',(await sent()).length===1&&await p.textContent('#bell')==='Notifications on',await sent());
+ put('quick',{k:'said'});put('quick',{k:'turn',c:[]});put('slow',{k:'turn',c:[]});put('agents',{k:'stop',a:'g1',r:'builder'});put('asks',{k:'req',a:'g2',r:'ui-designer'});put('asks',{k:'ask',o:'permission'});await w(1500);
+ ok('nothing is sent in a hurry',(await sent()).length===1,await sent());put('agents',{k:'wake'});await w(4500);let L=await sent();
+ ok('long work finishing',L.includes('slow is ready: Ready for your next instruction'),L);ok('an agent asking permission, by name',L.includes('asks needs you: UI designer needs your permission'),L);
+ ok('not for a quick reply',!L.some(x=>x.startsWith('quick')),L);ok('not when Claude carries on by itself',!L.some(x=>x.startsWith('agents')),L);ok('not for what was already waiting when you opened the page',!L.some(x=>x.startsWith('old')),L);
+ await w(1500);ok('each is sent once',(await sent()).length===3,await sent());
+ await p.evaluate(()=>window.sent.find(n=>n.t.startsWith('asks')).onclick());await w(400);ok('clicking opens that floor',await p.textContent('#name')==='asks');
+ put('asks',{k:'act',a:'g2',r:'ui-designer',x:'Editing',f:'a.md'});await w(1200);ok('it goes away once dealt with',await p.evaluate(()=>window.sent.find(n=>n.t.startsWith('asks')).closed));
+ await p.evaluate(()=>{window.focused=true});await p.goto(U+'#seen-session');await p.reload();await p.evaluate(()=>{window.focused=true});await w(700);put('seen',{k:'ask',o:'question'});await w(5400);ok('not for a floor you are looking at',!(await sent()).length,await sent());
+ ok('stays on after a reload',await p.textContent('#bell')==='Notifications on');await p.evaluate(()=>{window.focused=false});await p.click('#bell');put('slow',{k:'said'},300);put('slow',{k:'ask',o:'question'});await w(5400);ok('turning off stops them',!(await sent()).length&&await p.textContent('#bell')==='Turn on notifications',await sent());
+ ok('no page errors',!er.length,er);await b.close();globalThis.srv.kill();console.log(bad?bad+' FAILED':'ALL PASSED','Pictures in',OUT);process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);globalThis.srv?.kill();process.exit(1)});

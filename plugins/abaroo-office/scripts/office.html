@@ -53,6 +53,7 @@ footer{background:var(--deep);padding:12px 24px 16px;position:relative;z-index:3
 .exit{background:#fff;color:var(--ink);border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 .exit.you{background:var(--you)}
 #sum{color:var(--soft)}
+#bell{background:none;border:1px solid #6C6EA6;border-radius:8px;padding:5px 11px;font-size:14px;cursor:pointer}#bell[aria-pressed=true]{background:var(--deep);color:var(--soft)}#bell:disabled{color:var(--soft);cursor:default}#bell[hidden]{display:none}
 .lobby main,.lobby footer,.lobby .exit,body:not(.lobby) #tower,body:not(.lobby) #sum{display:none}
 body:not(.lobby) main{animation:enter .28s ease-out}@keyframes enter{from{opacity:0;scale:.94}}
 #tower{flex:1;padding:18px 24px 40px;width:100%;max-width:1160px;margin:0 auto}
@@ -74,7 +75,7 @@ body:not(.lobby) main{animation:enter .28s ease-out}@keyframes enter{from{opacit
 @media(max-width:900px){.floor{grid-template-columns:1fr auto;height:auto;padding:12px 14px 0;gap:8px}.floor svg{grid-column:1/-1;grid-row:2;height:96px}#tower{padding:18px 12px 32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.party{display:none}}
 </style></head><body class="lobby">
-<header><button class="exit" id="exit">Exit to building</button><h1 id="name">Abaroo Office</h1><span id="sum"></span><ul class="key"><li><i style="background:#8B8FB0"></i>Idle</li><li><i style="background:var(--work)"></i>Working</li><li><i style="background:var(--review)"></i>In review</li><li><i style="background:var(--change)"></i>Changes needed</li><li><i style="background:var(--you)"></i>Waiting for you</li><li><i style="background:var(--cmd)"></i>Command running</li></ul></header>
+<header><button class="exit" id="exit">Exit to building</button><h1 id="name">Abaroo Office</h1><span id="sum"></span><button id="bell" hidden></button><ul class="key"><li><i style="background:#8B8FB0"></i>Idle</li><li><i style="background:var(--work)"></i>Working</li><li><i style="background:var(--review)"></i>In review</li><li><i style="background:var(--change)"></i>Changes needed</li><li><i style="background:var(--you)"></i>Waiting for you</li><li><i style="background:var(--cmd)"></i>Command running</li></ul></header>
 <section id="tower" aria-label="Sessions"><div class="roof"></div><div id="floors"></div><div class="ground"><p id="hint" role="status">Connecting…</p></div><div id="past" hidden><h2>Earlier sessions</h2><div id="old"></div></div></section>
 <main id="main"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 1240 790"><defs><radialGradient id="gl"><stop offset="0" stop-color="#FFF3B8"/><stop offset="1" stop-color="#FFF3B8" stop-opacity="0"/></radialGradient></defs><g id="room" aria-hidden="true"></g><g id="things" aria-hidden="true"></g><g id="air" aria-hidden="true"></g></svg></div><section class="panel" id="panel" aria-label="What is happening"></section></main>
 <footer><div class="bar"><button class="play" id="play">Live</button><span id="clock"></span><span id="say"></span></div>
@@ -203,7 +204,7 @@ function apply(e){
  else if(e.k==='cmd'){if(!s.cmds.some(c=>c.id===e.c)){s.cmds.push({id:e.c,a:e.a,from:e.t,to:null,x:e.x});say('note',`A background command started: ${e.x.toLowerCase()}`)}}
  else if(e.k==='cmdend'){const c=s.cmds.find(c=>c.id===e.c&&!c.to);if(c){c.to=e.t;say('note',`A background command finished: ${c.x.toLowerCase()}`)}}
  else if(e.k==='turn'){if(!e.a){if(e.c){/* Claude Code's own list settles what is still running */s.cmds.forEach(c=>{if(!c.to&&!c.a&&!e.c.includes(c.id))c.to=e.t});e.c.forEach(id=>{const c=s.cmds.find(c=>c.id===id);if(!c)s.cmds.push({id,from:e.t,to:null,x:'Running a command'});else c.to=null})}settle();s.turn=e.t;s.asks.push({from:e.t,to:null,o:'turn',text:'Ready for your next instruction'})}}
- else if(e.k==='said'){settle(true);say('said','You replied',YOU,false)}
+ else if(e.k==='said'){settle(true);s.said=e.t;say('said','You replied',YOU,false)}
  else if(e.k==='wake')settle();
  else if(e.k==='commit'){s.done.push(e.t);say('done','Work was committed')}
  else if(e.k==='on'){s.on1=s.off||!s.on1?e.t:s.on1;s.off=0;say('note','Recording is on')}
@@ -299,6 +300,22 @@ function sessions(){if(!ready)return;const s=wanted(),was=inside(),left=cur&&cur
  if(s){const n=[...SES.values()].filter(o=>o!==s&&here(o)&&status(o,Date.now())[0]==='you').length;set($('exit'),'Exit to building'+(n?` (${n} waiting for you)`:''));$('exit').classList.toggle('you',n>0)}}
 const leave=()=>{location.hash=''};$('exit').onclick=leave;addEventListener('hashchange',sessions);
 addEventListener('keydown',e=>{if(e.key!=='Escape'||!inside())return;if(picked!==null)choose(picked);else leave()});
+/* ---------- desktop notifications: only when a session starts needing you ---------- */
+const bell=$('bell'),can='Notification'in window,told=new Set(),shown=new Map(),since4=new Map(),STEADY=4000,QUICK=6e4;
+const wants=()=>{try{return localStorage.getItem('notify')==='on'}catch{return false}};
+function ring(){const p=can?Notification.permission:'none',on=p==='granted'&&wants();bell.hidden=!can;bell.disabled=p==='denied';bell.setAttribute('aria-pressed',on);set(bell,p==='denied'?'Notifications are blocked in your browser':on?'Notifications on':'Turn on notifications')}
+bell.onclick=async()=>{const on=Notification.permission==='granted'&&wants();
+ if(on)localStorage.setItem('notify','off');else if(await Notification.requestPermission()==='granted'){localStorage.setItem('notify','on');new Notification('Notifications are on',{body:'You’ll get one when a session needs you.',tag:'abaroo-on'})}ring()};
+function notify(first){const now=Date.now(),open=new Set();
+ SES.forEach(s=>{if(!here(s))return;const v=look(s,now);if(!v.needs)return;const q=v.ask,k=[s.id,q.o,q.from].join();open.add(k);if(told.has(k))return;
+  if(first===true){told.add(k);return}
+  // Wait a moment: when the last agent finishes, Claude usually carries on by itself.
+  if(!since4.has(k)){since4.set(k,now);setTimeout(notify,STEADY+50);return}if(now-since4.get(k)<STEADY)return;told.add(k);
+  const looking=!document.hidden&&document.hasFocus()&&(!inside()||cur===s),quick=q.o==='turn'&&q.from-(s.said||0)<QUICK;
+  if(looking||quick||!can||Notification.permission!=='granted'||!wants())return;
+  // The tag stops several open office tabs from each showing the same one.
+  const n=new Notification(label(s)+(q.o==='turn'?' is ready':' needs you'),{body:q.text,tag:k});shown.set(k,n);n.onclick=()=>{window.focus();location.hash=s.id;n.close()}});
+ since4.forEach((_,k)=>{if(!open.has(k))since4.delete(k)});shown.forEach((n,k)=>{if(!open.has(k)){n.close();shown.delete(k)}})}
 const planes=air.appendChild(G(''));
 const es=new EventSource('/stream');
 // Catch-up lines are older than what is on screen, so everything is replayed in time order.
@@ -307,13 +324,13 @@ es.onopen=()=>{offline=false;wipe();ALL=[];cur=null;ready=false};
 es.onmessage=m=>{const L=JSON.parse(m.data).map(x=>{try{return JSON.parse(x)}catch{}}).filter(Boolean).sort((a,b)=>a.t-b.t);if(!L.length)return;
  const late=ALL.length&&L.some(e=>{const s=SES.get(e.s);return s&&e.t<s.last-5000});ALL.push(...L);
  if(late){const id=cur&&cur.id;wipe();ALL.sort((a,b)=>a.t-b.t).forEach(apply);cur=SES.get(id)||null}else L.forEach(apply);
- if(ready)sessions();loop()};
-es.addEventListener('ready',()=>{ready=true;sessions();draw();lanes()});
+ if(ready){sessions();notify()}loop()};
+es.addEventListener('ready',()=>{const first=!es.seen;es.seen=true;ready=true;sessions();notify(first);draw();lanes()});
 es.onerror=()=>{offline=true;draw()};
 $('play').onclick=()=>{live=true;draw();lanes()};
 $('scrub').oninput=()=>{t=+$('scrub').value;live=$('scrub').max-t<1500;draw()};
 let raf=0;function loop(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();if(moving&&live)loop()})}
-setInterval(()=>{if(live||!inside())loop()},500);setInterval(()=>{sessions();lanes()},600);
+setInterval(()=>{if(live||!inside())loop()},500);setInterval(()=>{sessions();lanes();if(ready)notify()},600);ring();addEventListener('storage',ring);
 function fit(){const m=$('main'),k=Math.max(.72,Math.min(1.7,m.clientWidth/1240,m.clientHeight/790));stage.style.left=Math.max(0,(m.clientWidth-1240*k)/2)+'px';stage.style.transform=`scale(${k})`}
 addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sessions();draw()}});document.body.classList.toggle('lobby',!/^#[\w-]{8,80}$/.test(location.hash));fit();draw();
 </script></body></html>

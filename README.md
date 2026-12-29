@@ -31,6 +31,15 @@ Every session you switch on gets its own floor. Click a floor to go into that se
 
 A floor goes when you switch the session off, when it ends, or after twelve hours of silence. Recent ones stay under "Earlier sessions".
 
+## Notifications
+
+Click **Turn on notifications** at the top of the page to hear when a session needs you: a permission, a question, an error, or a longer piece of work that has finished. Click a notification to open that session's floor.
+
+- Keep an Abaroo Office tab open; it can be in the background.
+- You won't get one for replies that took under a minute, or for a floor you're already looking at.
+- They show the project folder's name and the agent's role, so they can be seen on a shared screen.
+- If none appear, allow notifications for your browser in your computer's settings, and check Do Not Disturb or Focus.
+
 ## What it runs
 
 - **Hooks:** for each Claude Code event, a small Node script (`scripts/recorder.mjs`) runs in the background. It exits at once unless the session is switched on, and it never blocks or changes what Claude does.
